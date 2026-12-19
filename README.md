@@ -1,5 +1,6 @@
-<p align="center"><img src="docs/apx-mark.png" alt="APX Proxy astronaut logo" width="104"></p>
-<h1 align="center">APX Proxy</h1>
+<h1 align="center">
+  <img src="docs/apx-promo.webp" alt="APX Proxy" width="1000">
+</h1>
 <p align="center"><strong>Proxy routing for Android apps and websites</strong></p>
 <p align="center">Like the project? <a href="https://donate.stream/kbastronavt">Support the author</a></p>
 <p align="center"><strong><a href="https://github.com/zedkam/APXProxy/releases/latest">Download for Android</a></strong> · <a href="README.ru.md">Русский</a></p>

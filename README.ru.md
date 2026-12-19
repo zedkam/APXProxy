@@ -1,5 +1,6 @@
-<p align="center"><img src="docs/apx-mark.png" alt="Логотип APX Proxy с космонавтом" width="104"></p>
-<h1 align="center">APX Proxy</h1>
+<h1 align="center">
+  <img src="docs/apx-promo.webp" alt="APX Proxy" width="1000">
+</h1>
 <p align="center"><strong>Прокси для приложений и сайтов на Android</strong></p>
 <p align="center">Понравился проект? <a href="https://donate.stream/kbastronavt">Поддержать автора</a></p>
 <p align="center"><strong><a href="https://github.com/zedkam/APXProxy/releases/latest">Скачать для Android</a></strong> · <a href="README.md">English</a></p>
