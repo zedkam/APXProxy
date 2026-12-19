@@ -27,8 +27,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          fail() { printf '%s\n' "$1" >&2; exit 1; }
           tag=${GITHUB_REF_NAME#release-staging/}
-          [[ $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail 'Invalid release tag'
           version=${tag#v}
           git init -q payload
           git -C payload fetch --no-tags --depth 1 "https://github.com/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
@@ -36,9 +37,9 @@ jobs:
           cd payload/release
           apk="Astronavt-PX-$version.apk"
           manifest=astronavt-px-release.json
-          test -f "$apk" && test ! -L "$apk"
-          test -f "$manifest" && test ! -L "$manifest"
-          test -f NOTES.md && test ! -L NOTES.md
+          [[ -f $apk && ! -L $apk ]] || fail 'APK is missing'
+          [[ -f $manifest && ! -L $manifest ]] || fail 'Update manifest is missing'
+          [[ -f NOTES.md && ! -L NOTES.md ]] || fail 'Release notes are missing'
           version_code=$(python3 - "$manifest" "$apk" <<'PY'
           import hashlib
           import json
@@ -55,13 +56,15 @@ jobs:
           print(metadata["versionCode"])
           PY
           )
-          apksigner=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)
-          test -x "$apksigner"
-          cert=$("$apksigner" verify --print-certs "$apk" | awk -F ': ' '/certificate SHA-256 digest/{print $2}')
-          [[ $cert == "$APK_CERT_SHA256" ]]
+          printf 'APK checksum and metadata verified for versionCode %s\n' "$version_code"
+          apksigner="$ANDROID_HOME/build-tools/36.0.0/apksigner"
+          [[ -x $apksigner ]] || fail 'Android Build Tools 36.0.0 are missing'
+          cert=$("$apksigner" verify --print-certs "$apk" | awk -F ': ' '/certificate SHA-256 digest/{print tolower($2)}')
+          [[ $cert == "$APK_CERT_SHA256" ]] || fail "Unexpected APK signing certificate: $cert"
           metadata=$("$(dirname "$apksigner")/aapt" dump badging "$apk" | sed -n '/^package: /p')
-          [[ $metadata == *"name='ai.project.traffic.preview'"* ]]
-          [[ $metadata == *"versionCode='$version_code'"* && $metadata == *"versionName='$version'"* ]]
+          [[ $metadata == *"name='ai.project.traffic.preview'"* ]] || fail "Unexpected package metadata: $metadata"
+          [[ $metadata == *"versionCode='$version_code'"* && $metadata == *"versionName='$version'"* ]] \
+            || fail "Unexpected APK version: $metadata"
           main=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
           gh release create "$tag" "$apk" "$manifest" --repo "$GITHUB_REPOSITORY" \
             --title "Astronavt PX $version" --notes-file NOTES.md --target "$main" --latest
