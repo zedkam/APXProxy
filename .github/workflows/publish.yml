@@ -1,4 +1,4 @@
-name: Publish Astronavt PX
+name: Publish APX Proxy
 
 on:
   push:
@@ -67,4 +67,4 @@ jobs:
             || fail "Unexpected APK version: $metadata"
           main=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
           gh release create "$tag" "$apk" "$manifest" --repo "$GITHUB_REPOSITORY" \
-            --title "Astronavt PX $version" --notes-file NOTES.md --target "$main" --latest
+            --title "APX Proxy $version" --notes-file NOTES.md --target "$main" --latest
