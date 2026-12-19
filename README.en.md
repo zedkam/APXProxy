@@ -61,7 +61,7 @@ On a new phone, import a JSON file with your proxies and profiles to bring over 
 
 ## ⚡ Start from the home screen or Quick Settings
 
-Add the APX tile to Android Quick Settings to control the connection from the notification shade. You can turn on a confirmation before disconnecting manually. APX settings link to Android's always-on VPN settings and offer help with startup and background activity.
+Add the APX tile to Android Quick Settings to toggle the connection from the notification shade. You can turn on a disconnect confirmation for the button on the app's home screen. APX settings link to Android's always-on VPN settings and offer help with startup and background activity.
 
 Pick a light, dark, or system theme. The in-app guide has screenshots for setting up routes, DNS, and a server.
 
@@ -79,6 +79,6 @@ If APX was active, Android pauses the connection during installation. APX reconn
 4. In **Rules** (Правила), tap **+**, choose an app or a site, and assign a route. Add backup proxies to that same rule if you have them.
 5. Tap **Enable** (Включить) and approve the Android VPN prompt so APX can apply your routing rules. [Android VPN permissions](https://developer.android.com/develop/connectivity/vpn#user_experience)
 
-The test build has English, Russian, and Spanish. You can pick a language or follow Android's setting, with English available as the fallback.
+In APX Proxy 0.5.31, go to **Settings → Language** to choose English, Russian, Spanish, or **System default**. APX uses English when none of Android's preferred languages is available.
 
 Developed by **Проект А2**. [Company website](https://project-a2.ru/) · [Discuss a development project](https://project-a2.ru/services/android-development/#contact)
