@@ -1,0 +1,67 @@
+name: Publish Astronavt PX
+
+on:
+  push:
+    branches:
+      - 'release-staging/v*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'zedkam/APXProxy'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      APK_CERT_SHA256: b276c82f715704dc37569e4258986fcfa0df36302ae5ac202589c59a4d51ff2d
+    steps:
+      - name: Verify the staged APK and publish
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag=${GITHUB_REF_NAME#release-staging/}
+          [[ $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          version=${tag#v}
+          git init -q payload
+          git -C payload fetch --no-tags --depth 1 "https://github.com/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
+          git -C payload checkout -q --detach FETCH_HEAD
+          cd payload/release
+          apk="Astronavt-PX-$version.apk"
+          manifest=astronavt-px-release.json
+          test -f "$apk" && test ! -L "$apk"
+          test -f "$manifest" && test ! -L "$manifest"
+          test -f NOTES.md && test ! -L NOTES.md
+          version_code=$(python3 - "$manifest" "$apk" <<'PY'
+          import hashlib
+          import json
+          import pathlib
+          import sys
+
+          manifest, apk = map(pathlib.Path, sys.argv[1:])
+          metadata = json.loads(manifest.read_text(encoding="utf-8"))
+          assert set(metadata) == {"apk", "versionCode", "sha256"}
+          assert metadata["apk"] == apk.name
+          assert type(metadata["versionCode"]) is int and metadata["versionCode"] > 0
+          with apk.open("rb") as stream:
+              assert hashlib.file_digest(stream, "sha256").hexdigest() == metadata["sha256"]
+          print(metadata["versionCode"])
+          PY
+          )
+          apksigner=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)
+          test -x "$apksigner"
+          cert=$("$apksigner" verify --print-certs "$apk" | awk -F ': ' '/certificate SHA-256 digest/{print $2}')
+          [[ $cert == "$APK_CERT_SHA256" ]]
+          metadata=$("$(dirname "$apksigner")/aapt" dump badging "$apk" | sed -n '/^package: /p')
+          [[ $metadata == *"name='ai.project.traffic.preview'"* ]]
+          [[ $metadata == *"versionCode='$version_code'"* && $metadata == *"versionName='$version'"* ]]
+          main=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          gh release create "$tag" "$apk" "$manifest" --repo "$GITHUB_REPOSITORY" \
+            --title "Astronavt PX $version" --notes-file NOTES.md --target "$main" --latest
