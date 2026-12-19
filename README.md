@@ -1,42 +1,44 @@
 <h1 align="center">
   <img src="docs/apx-promo.webp" alt="APX Proxy" width="1000">
 </h1>
-<p align="center"><strong>Proxy routing for Android apps and websites</strong></p>
-<p align="center">Like the project? <a href="https://donate.stream/kbastronavt">Support the author</a></p>
-<p align="center"><strong><a href="https://github.com/zedkam/APXProxy/releases/latest">Download for Android</a></strong> · <a href="README.ru.md">Русский</a></p>
+<p align="center"><strong>Прокси для приложений и сайтов на Android</strong></p>
+<p align="center">Понравился проект? <a href="https://donate.stream/kbastronavt">Поддержать автора</a></p>
+<p align="center"><strong><a href="https://github.com/zedkam/APXProxy/releases/latest">Скачать для Android</a></strong> · <a href="README.en.md">English</a></p>
 
-APX Proxy lets you decide which apps and websites on your phone use a proxy and which connect directly. You can route AI apps such as ChatGPT, Claude, and Gemini through a proxy you trust and keep other apps on your regular connection.
+APX Proxy начинался как инструмент для разработки и вырос в прокси-клиент для Android. Можно направить YouTube и Telegram через свой прокси и оставить обычное подключение для банковских и других приложений.
+
+## Что умеет APX Proxy
+
+- **Правила по приложениям и сайтам.** Для каждого приложения или сайта можно выбрать прямое соединение или прокси. Правило для сайта можно ограничить выбранными приложениями. Если подходят несколько правил, действует нижнее.
+- **Резерв при обрыве.** APX пробует запасные прокси по порядку для новых соединений. Если все недоступны, приложение по умолчанию блокирует трафик этого правила.
+- **Свой прокси.** Вы сами выбираете, через чей сервер идёт трафик. APX поддерживает HTTP CONNECT, HTTPS CONNECT и SOCKS5. Можно указать IPv4, IPv6 или доменное имя.
+- **Установка прокси на своём сервере.** В меню «Прокси → Создать прокси» можно установить HTTP-прокси на VPS с Debian 12 или Ubuntu 24.04 LTS. Понадобятся доступ по SSH, отпечаток ключа сервера и права root либо sudo без запроса пароля.
+- **Запуск из шторки.** Добавьте плитку APX в быстрые настройки Android, чтобы включать и выключать проксирование оттуда.
+
+## Прокси для нейросетей на Android
+
+Создайте правило для приложения ChatGPT, Claude, Grok или Gemini и выберите прокси в поле «Маршрут». Для веб-версии в браузере добавьте правило по домену. Доступ к сервису зависит от выбранного прокси и правил самого сервиса. [Поддерживаемые регионы ChatGPT](https://help.openai.com/en/articles/7947663-chatgpt-and-openai-api-supported-countries-and-territories)
 
 <p align="center">
-  <img src="docs/screenshots/apx-home.png" alt="APX Proxy home screen with the connection button" width="214">
-  <img src="docs/screenshots/apx-proxies.png" alt="HTTP and SOCKS5 proxies in a sample configuration" width="214">
-  <img src="docs/screenshots/apx-rules.png" alt="Rules with direct routing and a backup proxy" width="214">
+  <img src="docs/screenshots/apx-home.png" alt="Главный экран APX Proxy с кнопкой подключения" width="214">
+  <img src="docs/screenshots/apx-proxies.png" alt="Список HTTP- и SOCKS5-прокси с примерами подключений" width="214">
+  <img src="docs/screenshots/apx-rules.png" alt="Правила для прямого соединения и прокси с резервом" width="214">
 </p>
 
-## What you can configure
+## Установка на Android
 
-- **Split tunneling by app or website.** Set a route for an app, a domain, or a domain within selected apps. When several rules match, the lowest one wins.
-- **Your own proxy connections.** Add HTTP CONNECT, HTTPS CONNECT, or SOCKS5 proxies from your provider or your own server. Use IPv4, IPv6, or a hostname.
-- **Backup proxies.** If the primary proxy fails, APX tries the backups in order for new connections. If none are available, APX blocks traffic for that rule by default.
-- **Separate profiles.** Switch between sets of rules, set DNS over HTTPS for proxied traffic, and transfer proxies and rules between devices with a JSON file.
+1. Скачайте APK из раздела **Assets** на странице [последнего выпуска](https://github.com/zedkam/APXProxy/releases/latest). Нужен Android 10 или новее и устройство с архитектурой `arm64-v8a` или `x86_64`.
+2. Откройте скачанный APK и подтвердите установку в Android.
+3. Во вкладке **«Прокси»** добавьте адрес, порт и протокол. Если прокси требует авторизацию, укажите логин и пароль.
+4. Во вкладке **«Правила»** нажмите **«+»**, выберите приложение или введите домен, затем назначьте прокси в поле «Маршрут».
+5. На главном экране нажмите **«Включить»** и подтвердите запрос Android на VPN-подключение.
 
-## Install on Android
+APX использует системное VPN-подключение Android, чтобы применять правила к трафику приложений. [Как Android управляет VPN-подключением](https://developer.android.com/develop/connectivity/vpn#user_experience)
 
-1. Download the APK under **Assets** in the [latest release](https://github.com/zedkam/APXProxy/releases/latest). You need Android 10 or later on an `arm64-v8a` or `x86_64` device.
-2. Open the APK and follow the Android installation prompts.
-3. In **Прокси** (Proxies), add your proxy address, port, and protocol. Enter a username and password if your proxy requires them.
-4. In **Правила** (Rules), tap **+**, choose an app or enter a domain, then select the proxy as its route.
-5. On the home screen, tap **Включить** (Enable) and approve the Android VPN request.
+## Профили, обновления и перенос настроек
 
-For quick access from the notification shade, edit Android's Quick Settings and add the **APX** tile.
+- Профили хранят отдельные наборы правил. Для трафика через прокси можно настроить DNS over HTTPS.
+- Чтобы проверить новую версию, откройте **«Настройки → Обновления»**. APX проверяет подпись APK перед установкой. Прокси и профили сохраняются, а подключение может на короткое время прерваться.
+- Чтобы перенести настройки на другой телефон, выгрузите JSON через **«Настройки → Экспорт настроек»** и импортируйте его на втором устройстве. В выгрузке с прокси могут быть логины и пароли в открытом виде.
 
-## Using a proxy for AI apps
-
-Add an app rule for ChatGPT, Claude, or Gemini and assign your proxy. To route an AI website in your browser, add a domain rule for that site. APX uses your proxy connection, so access to each service depends on the proxy and the service.
-
-## Updates and backups
-
-- To check for updates, open **Настройки → Обновления** (Settings → Updates). APX verifies the APK signature before offering to install it. Your proxies and profiles carry over, and the connection may pause briefly during installation.
-- To move a setup to another phone, use **Настройки → Экспорт настроек** (Settings → Export settings) and import the JSON file on the second device. Proxy exports can contain usernames and passwords in plain text.
-
-Developed by **Проект А2**. [Company website](https://project-a2.ru/) · [Discuss a development project](https://project-a2.ru/services/android-development/#contact)
+Разработчик — **Проект А2**. [Сайт компании](https://project-a2.ru/) · [Обсудить разработку](https://project-a2.ru/services/android-development/#contact)
