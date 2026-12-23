@@ -69,13 +69,11 @@ Give each proxy a name and an icon so you can pick it out in a rule. The list sh
 
 ## 🛠️ Set up a proxy on your server from your phone
 
-Open Proxies → Create proxy to set up Tinyproxy over SSH on a Debian 12 or Ubuntu 24.04 LTS server running systemd on x86_64 or ARM64. APX checks the server key fingerprint before sending your SSH password. Installation requires root or passwordless sudo on the server. Enter the public IPv4 address your phone connects from, and APX adds the new proxy to your list. You can leave the installer running in the background and get the result in a notification.
+Open Proxies → Create proxy and enter the server address, SSH port, username, and password. APX verifies the server using a trusted SSH certificate or a previously verified key. Installation requires root or passwordless sudo.
 
-If Cloudflare WARP is already running on your server in local proxy mode and curl is installed, you can add a second proxy that exits through WARP on a separate port. The server generates a password for each proxy. You can check and restart the service over SSH from APX. [Cloudflare WARP local proxy mode](https://developers.cloudflare.com/cloudflare-one/team-and-resources/devices/cloudflare-one-client/configure/modes/#local-proxy-mode)
+APX sets up HTTPS by default on Linux with systemd. HTTP is available as a separate option. The server generates credentials for each proxy and accepts them from changing client IPs. APX saves the connection and closes SSH.
 
-<p align="center">
-  <img src="docs/screenshots/en/help-setup.webp" alt="Guide to installing a proxy on your own server" width="207">
-</p>
+If Cloudflare WARP is already set up in local proxy mode, APX can add a separate WARP exit. [Cloudflare WARP local proxy mode](https://developers.cloudflare.com/cloudflare-one/team-and-resources/devices/cloudflare-one-client/configure/modes/#local-proxy-mode)
 
 ## 🌐 Pick a DNS server for each profile
 
